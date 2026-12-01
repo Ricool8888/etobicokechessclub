@@ -241,8 +241,10 @@
     btn.focus();
   }
 
-  // List view: every day in the shown month that has something on, starting
-  // from today when the shown month is the current one.
+  // List view: every day in the shown month that has something on - weekly
+  // meetings, published events and closures alike - with past days included.
+  // Skipping past days emptied the list as soon as the month's last meeting
+  // had gone by, which is what made List view look broken.
   function renderList() {
     var list = document.getElementById("calendarList");
     list.innerHTML = "";
@@ -253,7 +255,6 @@
 
     for (var d = 1; d <= daysInMonth; d++) {
       var iso = toISODate(state.viewYear, state.viewMonth, d);
-      if (iso < todayISO) continue;
       var dateObj = new Date(state.viewYear, state.viewMonth, d);
       var recurring = recurringEventsForDate(iso, dateObj.getDay());
       var dayEvents = eventsForDate(iso);
@@ -293,10 +294,8 @@
     if (!list.children.length) {
       var p = document.createElement("p");
       p.className = "muted-note";
-      var monthStart = toISODate(state.viewYear, state.viewMonth, 1);
-      p.textContent = monthStart > todayISO || state.viewMonth === today.getMonth() && state.viewYear === today.getFullYear()
-        ? "No upcoming events this month."
-        : "This month has passed — use the arrows or Today to see upcoming events.";
+      p.textContent = "No events scheduled in " + MONTH_NAMES[state.viewMonth] + " " + state.viewYear +
+        " - use the arrows to see another month.";
       list.appendChild(p);
     }
   }
